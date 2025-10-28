@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор Балансовой Стоимости</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .creator {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-radius: 10px;
+        }
+
+        .creator-text {
+            color: #555;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .creator-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 20px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .creator-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            background: #667eea;
+            color: white;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section.assets {
+            border-left-color: #27ae60;
+        }
+
+        .section.liabilities {
+            border-left-color: #f39c12;
+        }
+
+        .section.credits {
+            border-left-color: #e74c3c;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: 200px 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-group select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-remove {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-remove:hover {
+            background: #ff3838;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 20px;
+            display: block;
+            margin: 40px auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .results {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .result-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #27ae60;
+        }
+
+        .negative {
+            color: #e74c3c;
+        }
+
+        .neutral {
+            color: #3498db;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .warning-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .recommendation {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .recommendation-title {
+            font-weight: bold;
+            color: #155724;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .net-worth {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .net-worth-label {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .net-worth-value {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .formula-explanation {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #4caf50;
+        }
+
+        .formula-text {
+            font-size: 1.1em;
+            color: #2e7d32;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .net-worth-value {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Калькулятор Балансовой Стоимости</h1>
+        <p class="subtitle">Управляйте своими финансами эффективно</p>
+        
+        <div class="creator">
+            <p class="creator-text">Автор проекта: <strong>Алена Кладько</strong></p>
+            <a href="https://t.me/alenakladko" target="_blank" class="creator-link">📱 Telegram канал</a>
+        </div>
+
+        <!-- Денежный поток -->
+        <div class="section">
+            <h2><span class="section-icon">💵</span>Денежный Поток</h2>
+            
+            <h3 style="color: #27ae60; margin: 20px 0 15px 0;">Доходы</h3>
+            <div id="incomes">
+                <div class="input-group">
+                    <select class="income-category">
+                        <option>Зарплата</option>
+                        <option>Подработка</option>
+                        <option>Дивиденды</option>
+                        <option>Проценты</option>
+                        <option>Аренда</option>
+                        <option>Бизнес</option>
+                        <option>Другое</option>
+                    </select>
+                    <input type="number" class="income" placeholder="Сумма в рублях">
+                    <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addIncome()">+ Добавить доход</button>
+
+            <h3 style="color: #e74c3c; margin: 30px 0 15px 0;">Расходы</h3>
+            <div id="expenses">
+                <div class="input-group">
+                    <select class="expense-category">
+                        <option>Жилье (аренда/ипотека)</option>
+                        <option>Продукты</option>
+                        <option>Транспорт</option>
+                        <option>Коммунальные услуги</option>
+                        <option>Связь и интернет</option>
+                        <option>Развлечения</option>
+                        <option>Одежда</option>
+                        <option>Здоровье</option>
+                        <option>Образование</option>
+                        <option>Другое</option>
+                    </select>
+                    <input type="number" class="expense" placeholder="Сумма в рублях">
+                    <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addExpense()">+ Добавить расход</button>
+        </div>
+
+        <!-- Активы -->
+        <div class="section assets">
+            <h2><span class="section-icon">📈</span>Активы</h2>
+            <p style="color: #666; margin-bottom: 20px; font-style: italic;">Активы - это всё, что приносит или может принести вам деньги</p>
+            <div id="assets">
+                <div class="input-group">
+                    <select class="asset-category">
+                        <option>Инвестиции (акции, облигации)</option>
+                        <option>Депозиты</option>
+                        <option>Деньги на счетах</option>
+                        <option>Драгоценные металлы</option>
+                        <option>Инвестиционная недвижимость</option>
+                        <option>Криптовалюта</option>
+                        <option>Доля в бизнесе</option>
+                        <option>Другое</option>
+                    </select>
+                    <input type="number" class="asset" placeholder="Текущая стоимость">
+                    <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addAsset()">+ Добавить актив</button>
+        </div>
+
+        <!-- Пассивы -->
+        <div class="section liabilities">
+            <h2><span class="section-icon">🏠</span>Пассивы</h2>
+            <p style="color: #666; margin-bottom: 20px; font-style: italic;">Личное имущество, которое не приносит доход, но имеет стоимость</p>
+            <div id="liabilities">
+                <div class="input-group">
+                    <select class="liability-category">
+                        <option>Автомобиль</option>
+                        <option>Квартира для жизни</option>
+                        <option>Техника (компьютер, телефон)</option>
+                        <option>Мебель</option>
+                        <option>Украшения</option>
+                        <option>Одежда</option>
+                        <option>Другое</option>
+                    </select>
+                    <input type="number" class="liability" placeholder="Текущая стоимость">
+                    <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addLiability()">+ Добавить пассив</button>
+        </div>
+
+        <!-- Кредиты -->
+        <div class="section credits">
+            <h2><span class="section-icon">💳</span>Кредиты и Долги</h2>
+            <p style="color: #666; margin-bottom: 20px; font-style: italic;">Все денежные обязательства, которые вам нужно погасить</p>
+            <div id="credits">
+                <div class="input-group">
+                    <select class="credit-category">
+                        <option>Ипотека</option>
+                        <option>Автокредит</option>
+                        <option>Потребительский кредит</option>
+                        <option>Рассрочка</option>
+                        <option>Кредитная карта</option>
+                        <option>Займ у друга</option>
+                        <option>Другое</option>
+                    </select>
+                    <input type="number" class="credit" placeholder="Остаток к погашению">
+                    <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addCredit()">+ Добавить кредит</button>
+        </div>
+
+        <button class="btn-calculate" onclick="calculate()">🧮 Рассчитать</button>
+
+        <!-- Результаты -->
+        <div id="results" class="results">
+            <div class="result-item">
+                <span class="result-label">Общий доход:</span>
+                <span class="result-value positive" id="totalIncome">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Общие расходы:</span>
+                <span class="result-value negative" id="totalExpenses">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Свободный денежный поток:</span>
+                <span class="result-value" id="freeCashFlow">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Процент от дохода:</span>
+                <span class="result-value" id="cashFlowPercent">0%</span>
+            </div>
+
+            <div id="cashFlowWarning"></div>
+
+            <div class="result-item">
+                <span class="result-label">Общие активы:</span>
+                <span class="result-value positive" id="totalAssets">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Общие пассивы:</span>
+                <span class="result-value neutral" id="totalLiabilities">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Общие кредиты:</span>
+                <span class="result-value negative" id="totalCredits">0 ₽</span>
+            </div>
+
+            <div class="formula-explanation">
+                <p class="formula-text">Активы + Пассивы + Свободный денежный поток - Кредиты</p>
+            </div>
+
+            <div class="net-worth">
+                <div class="net-worth-label">Балансовая стоимость</div>
+                <div class="net-worth-value" id="netWorth">0 ₽</div>
+            </div>
+
+            <div id="recommendations"></div>
+        </div>
+    </div>
+
+    <script>
+        function addIncome() {
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <select class="income-category">
+                    <option>Зарплата</option>
+                    <option>Подработка</option>
+                    <option>Дивиденды</option>
+                    <option>Проценты</option>
+                    <option>Аренда</option>
+                    <option>Бизнес</option>
+                    <option>Другое</option>
+                </select>
+                <input type="number" class="income" placeholder="Сумма в рублях">
+                <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+            `;
+            document.getElementById('incomes').appendChild(div);
+        }
+
+        function addExpense() {
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <select class="expense-category">
+                    <option>Жилье (аренда/ипотека)</option>
+                    <option>Продукты</option>
+                    <option>Транспорт</option>
+                    <option>Коммунальные услуги</option>
+                    <option>Связь и интернет</option>
+                    <option>Развлечения</option>
+                    <option>Одежда</option>
+                    <option>Здоровье</option>
+                    <option>Образование</option>
+                    <option>Другое</option>
+                </select>
+                <input type="number" class="expense" placeholder="Сумма в рублях">
+                <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+            `;
+            document.getElementById('expenses').appendChild(div);
+        }
+
+        function addAsset() {
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <select class="asset-category">
+                    <option>Инвестиции (акции, облигации)</option>
+                    <option>Депозиты</option>
+                    <option>Деньги на счетах</option>
+                    <option>Драгоценные металлы</option>
+                    <option>Инвестиционная недвижимость</option>
+                    <option>Криптовалюта</option>
+                    <option>Доля в бизнесе</option>
+                    <option>Другое</option>
+                </select>
+                <input type="number" class="asset" placeholder="Текущая стоимость">
+                <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+            `;
+            document.getElementById('assets').appendChild(div);
+        }
+
+        function addLiability() {
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <select class="liability-category">
+                    <option>Автомобиль</option>
+                    <option>Квартира для жизни</option>
+                    <option>Техника (компьютер, телефон)</option>
+                    <option>Мебель</option>
+                    <option>Украшения</option>
+                    <option>Одежда</option>
+                    <option>Другое</option>
+                </select>
+                <input type="number" class="liability" placeholder="Текущая стоимость">
+                <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+            `;
+            document.getElementById('liabilities').appendChild(div);
+        }
+
+        function addCredit() {
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <select class="credit-category">
+                    <option>Ипотека</option>
+                    <option>Автокредит</option>
+                    <option>Потребительский кредит</option>
+                    <option>Рассрочка</option>
+                    <option>Кредитная карта</option>
+                    <option>Займ у друга</option>
+                    <option>Другое</option>
+                </select>
+                <input type="number" class="credit" placeholder="Остаток к погашению">
+                <button class="btn-remove" onclick="removeItem(this)">Удалить</button>
+            `;
+            document.getElementById('credits').appendChild(div);
+        }
+
+        function removeItem(button) {
+            button.parentElement.remove();
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('ru-RU').format(Math.round(num)) + ' ₽';
+        }
+
+        function calculate() {
+            // Подсчет доходов
+            const incomes = Array.from(document.querySelectorAll('.income'))
+                .map(input => parseFloat(input.value) || 0);
+            const totalIncome = incomes.reduce((a, b) => a + b, 0);
+
+            // Подсчет расходов
+            const expenses = Array.from(document.querySelectorAll('.expense'))
+                .map(input => parseFloat(input.value) || 0);
+            const totalExpenses = expenses.reduce((a, b) => a + b, 0);
+
+            // Свободный денежный поток
+            const freeCashFlow = totalIncome - totalExpenses;
+            const cashFlowPercent = totalIncome > 0 ? (freeCashFlow / totalIncome * 100) : 0;
+
+            // Подсчет активов
+            const assets = Array.from(document.querySelectorAll('.asset'))
+                .map(input => parseFloat(input.value) || 0);
+            const totalAssets = assets.reduce((a, b) => a + b, 0);
+
+            // Подсчет пассивов
+            const liabilities = Array.from(document.querySelectorAll('.liability'))
+                .map(input => parseFloat(input.value) || 0);
+            const totalLiabilities = liabilities.reduce((a, b) => a + b, 0);
+
+            // Подсчет кредитов
+            const credits = Array.from(document.querySelectorAll('.credit'))
+                .map(input => parseFloat(input.value) || 0);
+            const totalCredits = credits.reduce((a, b) => a + b, 0);
+
+            // Балансовая стоимость: Активы + Пассивы + Свободный денежный поток - Кредиты
+            const netWorth = totalAssets + totalLiabilities + freeCashFlow - totalCredits;
+
+            // Отображение результатов
+            document.getElementById('totalIncome').textContent = formatNumber(totalIncome);
+            document.getElementById('totalExpenses').textContent = formatNumber(totalExpenses);
+            document.getElementById('freeCashFlow').textContent = formatNumber(freeCashFlow);
+            document.getElementById('freeCashFlow').className = freeCashFlow >= 0 ? 'result-value positive' : 'result-value negative';
+            
+            document.getElementById('cashFlowPercent').textContent = cashFlowPercent.toFixed(1) + '%';
+            document.getElementById('cashFlowPercent').className = cashFlowPercent >= 10 ? 'result-value positive' : 'result-value negative';
+
+            document.getElementById('totalAssets').textContent = formatNumber(totalAssets);
+            document.getElementById('totalLiabilities').textContent = formatNumber(totalLiabilities);
+            document.getElementById('totalCredits').textContent = formatNumber(totalCredits);
+            document.getElementById('netWorth').textContent = formatNumber(netWorth);
+
+            // Предупреждения о денежном потоке
+            const warningDiv = document.getElementById('cashFlowWarning');
+            if (cashFlowPercent < 10 && totalIncome > 0) {
+                warningDiv.innerHTML = `
+                    <div class="warning">
+                        <div class="warning-title">⚠️ Внимание!</div>
+                        <p>Ваш свободный денежный поток составляет ${cashFlowPercent.toFixed(1)}%, что ниже рекомендуемых 10%.</p>
+                        <p><strong>Рекомендуется:</strong> Увеличить доходы или сократить расходы для достижения более здорового финансового баланса.</p>
+                    </div>
+                `;
+            } else if (freeCashFlow < 0) {
+                warningDiv.innerHTML = `
+                    <div class="warning">
+                        <div class="warning-title">🚨 Критическое предупреждение!</div>
+                        <p>Ваши расходы превышают доходы! Вы тратите больше, чем зарабатываете.</p>
+                        <p><strong>Необходимо срочно:</strong> Пересмотреть расходы и найти способы увеличения дохода.</p>
+                    </div>
+                `;
+            } else {
+                warningDiv.innerHTML = '';
+            }
+
+            // Рекомендации
+            const recommendationsDiv = document.getElementById('recommendations');
+            let recommendations = '<div class="recommendation"><div class="recommendation-title">💡 Рекомендации по использованию свободного денежного потока:</div>';
+
+            if (freeCashFlow > 0) {
+                recommendations += '<ul style="margin-top: 15px; line-height: 1.8;">';
+                
+                if (totalCredits > 0) {
+                    recommendations += '<li><strong>Погашение долгов:</strong> Рассмотрите досрочное погашение кредитов с наивысшей процентной ставкой.</li>';
+                }
+                
+                recommendations += '<li><strong>Создание резервного фонда:</strong> Отложите 3-6 месячных расходов на экстренные случаи.</li>';
+                recommendations += '<li><strong>Инвестиции:</strong> Инвестируйте в диверсифицированный портфель (акции, облигации, ETF).</li>';
+                
+                if (totalAssets < freeCashFlow * 12) {
+                    recommendations += '<li><strong>Увеличение активов:</strong> Рассмотрите покупку доходной недвижимости или других активов.</li>';
+                }
+                
+                recommendations += '<li><strong>Самообразование:</strong> Инвестируйте в развитие навыков для увеличения будущих доходов.</li>';
+                recommendations += '</ul>';
+            } else {
+                recommendations += '<p style="margin-top: 15px;">Сначала необходимо достичь положительного денежного потока. Проанализируйте возможности увеличения доходов и сокращения расходов.</p>';
+            }
+
+            recommendations += '</div>';
+            recommendationsDiv.innerHTML = recommendations;
+
+            // Показать результаты
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
